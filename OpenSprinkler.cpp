@@ -3309,9 +3309,24 @@ void OpenSprinkler::ui_set_options(int oid)
 	boolean finished = false;
 	unsigned char button;
 	int i=oid;
+	// ViriDrop: boards without B1/B3 (or a phantom button read at boot) must not
+	// hang here forever. With no button activity for UI_OPTIONS_TIMEOUT_MS, leave
+	// the menu, discard unsaved edits and carry on booting.
+	uint32_t last_activity = millis();
 
 	while(!finished) {
 		button = button_read(BUTTON_WAIT_HOLD);
+		if (button != BUTTON_NONE) {
+			last_activity = millis();
+		} else if ((uint32_t)(millis() - last_activity) > UI_OPTIONS_TIMEOUT_MS) {
+			iopts_load();            // drop anything changed but not saved
+			iopts[IOPT_RESET] = 0;   // never factory-reset on a timeout
+			lcd_print_line_clear_pgm(PSTR("Menu timed out"), 0);
+			lcd_print_line_clear_pgm(PSTR(""), 1);
+			delay(DISPLAY_MSG_MS);
+			finished = true;
+			continue;
+		}
 		const int previous_option = i;
 		const uint8_t previous_value = iopts[i];
 

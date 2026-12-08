@@ -214,6 +214,7 @@ enum {
 #define DEFAULT_LOCATION          "42.36,-71.06"  // Boston,MA
 #define DEFAULT_JAVASCRIPT_URL    "https://ui.opensprinkler.com/js"
 #define DEFAULT_WEATHER_URL       "weather.viridrop.com"  // ViriDrop weather server (Xweather)
+#define UI_OPTIONS_TIMEOUT_MS     60000UL  // start-up option menu gives up after 60 s without a button press
 #define DEFAULT_IFTTT_URL         "maker.ifttt.com"
 #define DEFAULT_OTC_SERVER_DEV     "ws.cloud.openthings.io"
 #define DEFAULT_OTC_PORT_DEV       80
