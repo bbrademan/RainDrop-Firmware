@@ -89,6 +89,37 @@ class FirmwareReleaseTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 firmware_release.validate_image(esp32c6_n8, "os3-esp8266")
 
+    def test_prepares_esp32c6_only_viridrop_release(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            private_key = root / "release.pem"
+            public_header = root / "public_key.h"
+            firmware_release.keygen(SimpleNamespace(
+                private_key=private_key, public_header=public_header))
+            self.assertIn("ViriDrop", public_header.read_text(encoding="ascii"))
+            esp32c6_n8 = root / "firmware.bin32n8"
+            esp32c6_n8.write_bytes(self.image("os4-esp32c6-n8"))
+            output = root / "v1"
+            release_id = firmware_release.prepare(SimpleNamespace(
+                private_key=private_key, public_header=public_header, output_dir=output,
+                esp8266=None, esp32c6_n8=esp32c6_n8, version=221, build=100, release_id=None))
+            self.assertEqual(release_id, "2.2.1-100")
+            entry = firmware_release.load_catalog(output / "manifest.json")["releases"][0]
+            descriptor = json.loads(firmware_release.output_path_for_url(
+                output, entry["descriptor"]).read_bytes().decode("ascii"))
+            self.assertEqual(set(descriptor["targets"]), {"os4-esp32c6-n8"})
+            self.assertTrue(descriptor["targets"]["os4-esp32c6-n8"]["file"].endswith(
+                "/viridrop-2.2.1-100-esp32c6.bin32n8"))
+
+    def test_prepare_cli_allows_missing_esp8266(self):
+        args = firmware_release.parser().parse_args([
+            "prepare", "--private-key", "release.pem", "--output-dir", "v1",
+            "--esp32c6-n8", "firmware.bin32n8"])
+        self.assertIsNone(args.esp8266)
+
+    def test_default_base_url_is_viridrop(self):
+        self.assertEqual(firmware_release.DEFAULT_BASE_URL, "https://firmware.viridrop.com")
+
     def test_embedded_public_key_shape(self):
         point = firmware_release.public_point_from_header(
             REPO_ROOT / "services" / "firmware_update_public_key.h")

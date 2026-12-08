@@ -33,3 +33,6 @@ tmp/*
 !/tests/hardware/testDigitalAnalogToggle.ino
 /tests/ch390_hardware.md
 /tests/manual/updater-release-notes.md
+
+# Never commit a firmware signing key
+*.pem

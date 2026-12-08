@@ -21,7 +21,7 @@
 #endif
 
 #ifndef FIRMWARE_UPDATE_BASE_URL
-	#define FIRMWARE_UPDATE_BASE_URL "https://firmware.opensprinkler.com"
+	#define FIRMWARE_UPDATE_BASE_URL "https://firmware.viridrop.com"  // ViriDrop releases (signed with the ViriDrop key)
 #endif
 
 #define FIRMWARE_UPDATE_DESCRIPTOR_LIMIT 1024

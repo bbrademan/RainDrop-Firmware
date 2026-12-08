@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Build, sign, publish, and verify OpenSprinkler firmware releases."""
+"""Build, sign, publish, and verify ViriDrop firmware releases.
+
+ViriDrop publishes by git: `prepare` writes the signed release into a working copy of the
+ViriDrop-Releases repository (its v1 folder); committing and syncing that repository makes
+the Droplet serve it at https://firmware.viridrop.com/v1/ within a few minutes."""
 
 import argparse
 import hashlib
@@ -18,7 +22,7 @@ import urllib.request
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PUBLIC_HEADER = REPO_ROOT / "services" / "firmware_update_public_key.h"
-DEFAULT_BASE_URL = "https://firmware.opensprinkler.com"
+DEFAULT_BASE_URL = "https://firmware.viridrop.com"
 MAX_DESCRIPTOR_BYTES = 1024
 ESP8266_TARGET = "os3-esp8266"
 ESP32_C6_N8_TARGET = "os4-esp32c6-n8"
@@ -28,7 +32,22 @@ LEGACY_ESP32_C6_TARGET = "os4-esp32c6"
 CATALOG_TARGETS = (ESP8266_TARGET, ESP32_C6_N8_TARGET, LEGACY_ESP32_C6_TARGET)
 
 
+def openssl():
+    """The openssl executable: on PATH, or the copy that ships with Git for Windows."""
+    found = shutil.which("openssl")
+    if found:
+        return found
+    for candidate in (r"C:\Program Files\Git\usr\bin\openssl.exe",
+                      r"C:\Program Files (x86)\Git\usr\bin\openssl.exe",
+                      os.path.expandvars(r"%LOCALAPPDATA%\Programs\Git\usr\bin\openssl.exe")):
+        if os.path.isfile(candidate):
+            return candidate
+    raise RuntimeError("openssl not found: install Git for Windows or add openssl to PATH")
+
+
 def run(command, *, dry_run=False, capture_output=False):
+    command = [openssl() if index == 0 and value == "openssl" else value
+               for index, value in enumerate(command)]
     print("+", shlex.join(str(value) for value in command))
     if dry_run:
         return None
@@ -39,7 +58,7 @@ def run(command, *, dry_run=False, capture_output=False):
 
 def public_point(private_key):
     result = subprocess.run(
-        ["openssl", "ec", "-in", str(private_key), "-pubout",
+        [openssl(), "ec", "-in", str(private_key), "-pubout",
          "-conv_form", "uncompressed", "-outform", "DER"],
         check=True, capture_output=True)
     point = result.stdout[-65:]
@@ -77,7 +96,7 @@ def write_public_header(path, point):
 
 #include <stdint.h>
 
-// Public half of the offline OpenSprinkler firmware release key.
+// Public half of the offline ViriDrop firmware release key (tools/firmware_release.py keygen).
 #define FW_UPDATE_PUBLIC_KEY_CONFIGURED 1
 
 static const uint8_t FW_UPDATE_PUBLIC_KEY[65] = {{
@@ -329,24 +348,26 @@ def prepare(args):
                 f"Release id {release_id} already exists; publish the prepared catalog or use a new id")
         releases = previous.get("releases", [])
 
-    esp8266_source = validate_image(args.esp8266, ESP8266_TARGET)
+    # ViriDrop ships the ESP32-C6 only; an ESP8266 image is optional (bench NodeMCU).
+    esp8266_source = validate_image(args.esp8266, ESP8266_TARGET) if getattr(args, "esp8266", None) else None
     esp32_n8_source = validate_image(args.esp32c6_n8, ESP32_C6_N8_TARGET)
     release_dir = output / "releases" / release_id
     release_dir.mkdir(parents=True, exist_ok=True)
-    esp8266_name = f"opensprinkler-{release_id}-esp8266.bin"
-    esp32_n8_name = f"opensprinkler-{release_id}-esp32c6.bin32n8"
+    esp8266_name = f"viridrop-{release_id}-esp8266.bin"
+    esp32_n8_name = f"viridrop-{release_id}-esp32c6.bin32n8"
 
+    targets = {}
+    if esp8266_source:
+        targets[ESP8266_TARGET] = artifact(esp8266_source, release_dir / esp8266_name,
+            f"/v1/releases/{release_id}/{esp8266_name}")
+    targets[ESP32_C6_N8_TARGET] = artifact(esp32_n8_source, release_dir / esp32_n8_name,
+        f"/v1/releases/{release_id}/{esp32_n8_name}", 8 * 1024 * 1024)
     descriptor = {
         "schema": 1,
         "id": release_id,
         "version": version,
         "build": build,
-        "targets": {
-            ESP8266_TARGET: artifact(esp8266_source, release_dir / esp8266_name,
-                f"/v1/releases/{release_id}/{esp8266_name}"),
-            ESP32_C6_N8_TARGET: artifact(esp32_n8_source, release_dir / esp32_n8_name,
-                f"/v1/releases/{release_id}/{esp32_n8_name}", 8 * 1024 * 1024),
-        },
+        "targets": targets,
     }
     descriptor_bytes = (
         json.dumps(descriptor, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
@@ -391,7 +412,7 @@ def prepare(args):
     manifest_tmp.replace(manifest_path)
 
     print(f"Prepared signed release {release_id} in {output}")
-    print("Publish release files first; publish manifest.json last.")
+    print("Next: commit and sync the ViriDrop-Releases repository to publish it.")
     return release_id
 
 
@@ -559,12 +580,10 @@ def resolve_pio(value=None):
 
 def build_firmware(pio=None):
     command = resolve_pio(pio)
-    run([command, "run", "-e", "os3x_esp8266", "-e", "os4_esp32c6_n8"])
-    esp8266 = REPO_ROOT / ".pio" / "build" / "os3x_esp8266" / "firmware.bin"
+    run([command, "run", "-e", "os4_esp32c6_n8"])
     esp32c6_n8 = REPO_ROOT / ".pio" / "build" / "os4_esp32c6_n8" / "firmware.bin32n8"
-    validate_image(esp8266, ESP8266_TARGET)
     validate_image(esp32c6_n8, ESP32_C6_N8_TARGET)
-    return esp8266, esp32c6_n8
+    return None, esp32c6_n8
 
 
 def release(args):
@@ -573,8 +592,8 @@ def release(args):
     if not args.no_sync:
         sync_remote_catalog(args.base_url, args.output_dir, point)
     if args.skip_build:
-        if not args.esp8266 or not args.esp32c6_n8:
-            raise RuntimeError("--skip-build requires --esp8266 and --esp32c6-n8")
+        if not args.esp32c6_n8:
+            raise RuntimeError("--skip-build requires --esp32c6-n8")
         esp8266, esp32c6_n8 = args.esp8266, args.esp32c6_n8
     else:
         detected_version, detected_build = firmware_version()
@@ -619,7 +638,7 @@ def add_prepare_arguments(command):
     command.add_argument("--private-key", required=True)
     add_public_header_argument(command)
     command.add_argument("--output-dir", required=True, help="local v1 publication directory")
-    command.add_argument("--esp8266", required=True)
+    command.add_argument("--esp8266", help="optional ESP8266 image (ViriDrop ships the ESP32-C6 only)")
     command.add_argument("--esp32c6-n8", required=True)
     command.add_argument("--version", type=int, help="defaults to OS_FW_VERSION in defines.h")
     command.add_argument("--build", type=int, help="defaults to OS_FW_MINOR in defines.h")
