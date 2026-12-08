@@ -212,7 +212,7 @@ enum {
 /** Default string option values */
 #define DEFAULT_PASSWORD          "a6d82bced638de3def1e9bbb4983225c"  // md5 of 'opendoor'
 #define DEFAULT_LOCATION          "42.36,-71.06"  // Boston,MA
-#define DEFAULT_JAVASCRIPT_URL    "https://ui.opensprinkler.com/js"
+#define DEFAULT_JAVASCRIPT_URL    "https://ui.viridrop.com/js"  // ViriDrop web app (hosted on the Droplet)
 #define DEFAULT_WEATHER_URL       "weather.viridrop.com"  // ViriDrop weather server (Xweather)
 #define UI_OPTIONS_TIMEOUT_MS     60000UL  // start-up option menu gives up after 60 s without a button press
 #define DEFAULT_IFTTT_URL         "maker.ifttt.com"
