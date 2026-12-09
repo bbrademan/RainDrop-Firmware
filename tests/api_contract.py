@@ -204,7 +204,7 @@ def check_controller(data):
         [
             "devt", "nbrd", "en", "sn1", "sn2", "rd", "rdst", "sunrise",
             "sunset", "eip", "lwc", "lswc", "lupt", "lrbtc", "lrun", "pq",
-            "pt", "nq", "ocs", "otc", "otcs", "mac", "loc", "jsp", "wsp",
+            "pt", "nq", "ocs", "otc", "otcs", "otcb", "mac", "loc", "jsp", "wsp",
             "wto", "ifkey", "mqtt", "wtdata", "wterr", "wtrestr", "dname",
             "email", "wls", "sbits", "bap", "ps", "gpio",
         ],

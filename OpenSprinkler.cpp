@@ -434,7 +434,7 @@ unsigned char OpenSprinkler::start_network() {
 		useEth = false;
 	}
 
-	if((useEth || get_wifi_mode()==OS_WIFI_MODE_STA) && otc.en>0 && otc.token.length()>=DEFAULT_OTC_TOKEN_LENGTH) {
+	if((useEth || get_wifi_mode()==OS_WIFI_MODE_STA) && otc.en>0 && otc.token.length()>=DEFAULT_OTC_TOKEN_LENGTH && !cloud_block_reason()) {
 		otf = new OTF::OpenThingsFramework(httpport, otc.server, otc.port, otc.token, false, ether_buffer, ETHER_BUFFER_SIZE);
 		DEBUG_PRINTLN(F("Started OTF with remote connection"));
 	} else {
@@ -690,7 +690,7 @@ unsigned char OpenSprinkler::start_network() {
 	port = 80;
 #endif
 #endif
-	if(otc.en>0 && otc.token.length()>=DEFAULT_OTC_TOKEN_LENGTH) {
+	if(otc.en>0 && otc.token.length()>=DEFAULT_OTC_TOKEN_LENGTH && !cloud_block_reason()) {
 		otf = new OTF::OpenThingsFramework(port, otc.server.c_str(), otc.port, otc.token.c_str(), false, ether_buffer, ETHER_BUFFER_SIZE);
 		DEBUG_PRINT(F("Started OTF with remote connection. Local port is: "));
 	} else {
@@ -1761,6 +1761,14 @@ void OpenSprinkler::attribs_load() {
 		}
 	}
 	bundle_invalidate();
+}
+
+/** ViriDrop: remote access (the cloud relay) stays off while anyone who has the controller's key
+ * could walk in: with the factory password, or with password checking turned off. */
+unsigned char OpenSprinkler::cloud_block_reason() {
+	if (password_verify(DEFAULT_PASSWORD)) return 1;
+	if (iopts[IOPT_IGNORE_PASSWORD]) return 2;
+	return 0;
 }
 
 /** verify if a string matches password */

@@ -397,6 +397,7 @@ public:
 	static String sopt_load(unsigned char oid);
 	static void populate_master();
 	static unsigned char password_verify(const char *pw);  // verify password
+	static unsigned char cloud_block_reason();  // ViriDrop: 0 = remote access allowed, 1 = default password, 2 = password check off
 
 	// -- controller operation
 	static bool enable();   // enable controller operation

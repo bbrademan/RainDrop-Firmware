@@ -75,6 +75,7 @@ extern char ether_buffer[];
 extern OpenSprinkler os;
 extern ProgramData pd;
 extern uint32_t flow_count;
+extern uint32_t reboot_timer;
 
 static uint32_t sprinkler_log_failures = 0;
 static uint32_t sprinkler_log_mismatches = 0;
@@ -688,7 +689,7 @@ void server_json_controller_main(OTF_PARAMS_DEF) {
 	bfill.emit_p(PSTR("\"apdv\":$D,"), os.actual_pd_voltage);
 #endif
 
-	bfill.emit_p(PSTR("\"otc\":{$O},\"otcs\":$D,"), SOPT_OTC_OPTS, otf->getCloudStatus());
+	bfill.emit_p(PSTR("\"otc\":{$O},\"otcs\":$D,\"otcb\":$D,"), SOPT_OTC_OPTS, otf->getCloudStatus(), os.cloud_block_reason());
 
 	unsigned char mac[6] = {0};
 #if defined(ARDUINO)
@@ -1183,12 +1184,22 @@ void server_change_password(OTF_PARAMS_DEF) {
 #endif
 
 	if(!process_password(OTF_PARAMS)) return;
+	// ViriDrop: leaving the factory password unlocks remote access, which starts at boot.
+	bool cloud_was_blocked = os.cloud_block_reason() != 0;
 
 	if (findKeyVal(FKV_SOURCE, tmp_buffer, TMP_BUFFER_SIZE, PSTR("npw"), true)) {
 		const int pwBufferSize = TMP_BUFFER_SIZE/2;
 		char *tbuf2 = tmp_buffer + pwBufferSize;	// use the second half of tmp_buffer
 		if (findKeyVal(FKV_SOURCE, tbuf2, pwBufferSize, PSTR("cpw"), true) && strncmp(tmp_buffer, tbuf2, pwBufferSize) == 0) {
-			handle_return(os.sopt_save(SOPT_PASSWORD, tmp_buffer) ? HTML_SUCCESS : HTML_INTERNAL_ERROR);
+			if (!os.sopt_save(SOPT_PASSWORD, tmp_buffer)) handle_return(HTML_INTERNAL_ERROR);
+			if (cloud_was_blocked && !os.cloud_block_reason() && os.otc.en > 0 &&
+				os.otc.token.length() >= DEFAULT_OTC_TOKEN_LENGTH) {
+				// Restart when idle (no program running or due) so the cloud connection starts.
+				os.nvdata.reboot_cause = REBOOT_CAUSE_WEB;
+				os.status.safe_reboot = 1;
+				reboot_timer = os.now_tz() + 5;
+			}
+			handle_return(HTML_SUCCESS);
 		} else {
 			handle_return(HTML_MISMATCH);
 		}
