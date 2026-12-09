@@ -100,7 +100,14 @@ void WebsocketClient::connectSecure(WSInterfaceString host, int port, WSInterfac
   close(false);
   if (caCert) {
     // ViriDrop: verify the server's certificate chain against caCert.
+#if defined(ESP32)
+    // links2004 WebSockets 2.7.x never initialises its client-certificate pointers, so
+    // beginSslWithCA() hands garbage to the TLS stack (mbedTLS -8576 "format is invalid").
+    // beginSslWithClientKey() with no client certificate clears them first.
+    WebSocketsClient::beginSslWithClientKey(host.c_str(), port, path.c_str(), caCert, nullptr, nullptr);
+#else
     WebSocketsClient::beginSslWithCA(host.c_str(), port, path.c_str(), caCert);
+#endif
   } else {
     // Encrypted but unverified.
     WebSocketsClient::beginSSL(host.c_str(), port, path.c_str());
