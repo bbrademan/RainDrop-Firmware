@@ -32,7 +32,7 @@
 														// if this number is different from the one stored in non-volatile memory
 														// a device reset will be automatically triggered
 
-#define OS_FW_MINOR    103  // Firmware minor version. ViriDrop releases count up from 100 (2.2.1(100), (101), ...)
+#define OS_FW_MINOR    104  // Firmware minor version. ViriDrop releases count up from 100 (2.2.1(100), (101), ...)
 
 /** Hardware version base numbers */
 #define OS_HW_VERSION_BASE   0x00 // OpenSprinkler
@@ -212,7 +212,8 @@ enum {
 /** Default string option values */
 #define DEFAULT_PASSWORD          "a6d82bced638de3def1e9bbb4983225c"  // md5 of 'opendoor'
 #define DEFAULT_LOCATION          "42.36,-71.06"  // Boston,MA
-#define DEFAULT_JAVASCRIPT_URL    "https://ui.viridrop.com/js"  // ViriDrop web app (hosted on the Droplet)
+#define DEFAULT_JAVASCRIPT_URL    "/ui/js"  // ViriDrop web app embedded in the firmware (api/ui_assets.cpp)
+#define VIRIDROP_HOSTED_UI_URL    "https://ui.viridrop.com/js"  // same app, hosted on the Droplet
 #define DEFAULT_WEATHER_URL       "weather.viridrop.com"  // ViriDrop weather server (Xweather)
 #define UI_OPTIONS_TIMEOUT_MS     60000UL  // start-up option menu gives up after 60 s without a button press
 // ViriDrop B3 (the only button): hold, then release to act.

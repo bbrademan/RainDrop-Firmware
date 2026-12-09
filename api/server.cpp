@@ -38,6 +38,7 @@
 #include "handlers.h"
 #include "routes.h"
 #include "api/commands.h"
+#include "api/ui_assets.h"
 #include "platform/tls_heap_probe.h"
 #include "platform/hostname.h"
 #include <new>
@@ -820,7 +821,22 @@ void server_home(OTF_PARAMS_DEF)
 	bfill.emit_p(PSTR("var ver=$D,ipas=$D;</script>"),
 							 OS_FW_VERSION, os.iopts[IOPT_IGNORE_PASSWORD]);
 
-	bfill.emit_p(PSTR("<script src=\"$O/home.js\"></script></body></html>"), SOPT_JAVASCRIPTURL);
+	// ViriDrop: the app normally comes from the firmware itself (/ui/js). If the page is set to
+	// load it from elsewhere and that fails (no internet), fall back to the embedded copy; if
+	// this firmware has no embedded copy, use the hosted one.
+	char jsp[MAX_SOPTS_SIZE + 1];
+	os.sopt_load(SOPT_JAVASCRIPTURL, jsp);
+	// Firmware 2.2.1(100)-(103) saved the hosted address as the default; treat it as the default now.
+	if (strcmp(jsp, VIRIDROP_HOSTED_UI_URL) == 0 || jsp[0] == 0) strcpy(jsp, DEFAULT_JAVASCRIPT_URL);
+	if (!ui_assets_available() && strcmp(jsp, DEFAULT_JAVASCRIPT_URL) == 0) {
+		strcpy(jsp, VIRIDROP_HOSTED_UI_URL);
+	}
+	if (ui_assets_available() && strcmp(jsp, DEFAULT_JAVASCRIPT_URL) != 0) {
+		bfill.emit_p(PSTR("<script src=\"$S/home.js\" onerror=\"var s=document.createElement('script');s.src='$S/home.js';document.body.appendChild(s)\"></script></body></html>"),
+			jsp, DEFAULT_JAVASCRIPT_URL);
+	} else {
+		bfill.emit_p(PSTR("<script src=\"$S/home.js\"></script></body></html>"), jsp);
+	}
 
 	handle_return(HTML_OK);
 }
@@ -3284,6 +3300,14 @@ void start_server_client() {
 		otf->on("/index.html", server_home);
 		otf->on("/update", on_firmware_update, OTF::HTTP_GET); // handle firmware update
 		register_api_routes(*otf);
+		// ViriDrop: the embedded web app (/ui/...); anything else is still "Not found".
+		otf->onMissingPage([](const OTF::Request& req, OTF::Response& res) {
+			if (serve_ui_asset(req, res)) return;
+			res.writeStatus(404, F("Not found"));
+			res.writeHeader(F("Content-Type"), F("text/plain"));
+			res.writeHeader(F("Connection"), F("close"));
+			res.writeBodyChunk((char *)"%s", "Not found");
+		});
 		callback_initialized = true;
 	}
 	if (update_server) {

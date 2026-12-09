@@ -36,3 +36,5 @@ tmp/*
 
 # Never commit a firmware signing key
 *.pem
+# Generated at build time by tools/embed_ui.mjs (embedded web app)
+html/viridrop_ui.h

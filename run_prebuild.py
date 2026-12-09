@@ -48,6 +48,21 @@ except Exception as e:
     env.Exit(1)
 
 
+# ViriDrop: embed the web app (built from ../ViriDrop-App) for the ESP32-C6 build.
+if env.get("PIOENV") == "os4_esp32c6_n8":
+    try:
+        result = subprocess.run(["node", os.path.join("tools", "embed_ui.mjs")],
+                                check=True, capture_output=True, text=True)
+        print(result.stdout)
+        if result.stderr:
+            print(result.stderr)
+    except subprocess.CalledProcessError as e:
+        print(e.stdout)
+        print(e.stderr)
+        print("--- Build HALTED: the web app could not be embedded ---")
+        env.Exit(1)
+
+
 def create_esp32_n8_release_artifact(source, target, env):
     source_path = env.subst("$BUILD_DIR/${PROGNAME}.bin")
     release_path = env.subst("$BUILD_DIR/${PROGNAME}.bin32n8")
