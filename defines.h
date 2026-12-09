@@ -32,7 +32,7 @@
 														// if this number is different from the one stored in non-volatile memory
 														// a device reset will be automatically triggered
 
-#define OS_FW_MINOR    104  // Firmware minor version. ViriDrop releases count up from 100 (2.2.1(100), (101), ...)
+#define OS_FW_MINOR    105  // Firmware minor version. ViriDrop releases count up from 100 (2.2.1(100), (101), ...)
 
 /** Hardware version base numbers */
 #define OS_HW_VERSION_BASE   0x00 // OpenSprinkler
@@ -222,7 +222,7 @@ enum {
 #define VIRIDROP_B3_CANCEL_MS     30000UL  // held 30 s or more: cancel (a stuck button never resets)
 #define DEFAULT_IFTTT_URL         "maker.ifttt.com"
 #define DEFAULT_OTC_SERVER_DEV     "cloud.viridrop.com"  // ViriDrop remote access relay (controller websocket, port 80)
-#define DEFAULT_OTC_PORT_DEV       80
+#define DEFAULT_OTC_PORT_DEV       443  // ViriDrop: encrypted (wss) to cloud.viridrop.com
 #define DEFAULT_OTC_SERVER_APP    "cloud.viridrop.com"  // ViriDrop relay, HTTPS side (remote OTC stations)
 #define DEFAULT_OTC_PORT_APP       443
 #define FIRMWARE_UPDATE_PORT       8080

@@ -64,7 +64,8 @@ OpenThingsFramework::~OpenThingsFramework() {
 
 #if defined(ARDUINO)
 OpenThingsFramework::OpenThingsFramework(uint16_t webServerPort, const String &webSocketHost, uint16_t webSocketPort,
-                                         const String &deviceKey, bool useSsl, char *hdBuffer, int hdBufferSize) : OpenThingsFramework(webServerPort, hdBuffer, hdBufferSize) {
+                                         const String &deviceKey, bool useSsl, char *hdBuffer, int hdBufferSize,
+                                         const char *caCert) : OpenThingsFramework(webServerPort, hdBuffer, hdBufferSize) {
 #else
 OpenThingsFramework::OpenThingsFramework(uint16_t webServerPort, const char* webSocketHost, uint16_t webSocketPort,
                                          const char* deviceKey, bool useSsl, char *hdBuffer, int hdBufferSize) : OpenThingsFramework(webServerPort, hdBuffer, hdBufferSize) {
@@ -81,7 +82,10 @@ OpenThingsFramework::OpenThingsFramework(uint16_t webServerPort, const char* web
 
   if (useSsl) {
     OTF_DEBUG(F("Connecting to websocket with SSL\n"));
-    // webSocket->connectSecure(webSocketHost, webSocketPort, "/socket/v1?deviceKey=" + deviceKey);
+    #if defined(ARDUINO)
+    // ViriDrop: enabled (it was commented out upstream), with certificate verification.
+    webSocket->connectSecure(webSocketHost, webSocketPort, "/socket/v1?deviceKey=" + deviceKey, caCert);
+    #endif
   } else {
     OTF_DEBUG(F("Connecting to websocket without SSL\n"));
     #if defined(ARDUINO)

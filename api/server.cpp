@@ -2875,6 +2875,8 @@ void server_json_debug(OTF_PARAMS_DEF) {
 	#elif defined(ESP32)
 	ESP.getFreeHeap());
 	bfill.emit_p(PSTR(",\"maxblock\":$L"), (uint32_t)ESP.getMaxAllocHeap());
+	// ViriDrop: lowest free heap since boot (for the encrypted-cloud soak test).
+	bfill.emit_p(PSTR(",\"minheap\":$L"), (uint32_t)ESP.getMinFreeHeap());
 	bfill.emit_p(PSTR(",\"flash\":$L,\"used\":$L,\"free\":$L,\"pruned\":$L,\"legacy_removed\":$L,\"devip\":\"$S\","),
 		storage.total_bytes, storage.used_bytes, storage.free_bytes, embedded_storage_pruned_files(),
 		embedded_storage_legacy_removed_files(),

@@ -107,6 +107,13 @@ public:
   void connectSecure(WSInterfaceString host, int port, WSInterfaceString path);
 
   /**
+   * @brief Connect with TLS and verify the server against the given root certificate(s)
+   * (ViriDrop). caCert is PEM text (several certificates may be concatenated) and must stay
+   * valid for the life of the client.
+   */
+  void connectSecure(WSInterfaceString host, int port, WSInterfaceString path, const char *caCert);
+
+  /**
    * @brief Close the connection to the websocket server
    * 
    */

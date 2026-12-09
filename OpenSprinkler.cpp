@@ -41,6 +41,7 @@
 #include "core/scheduler.h"
 #include "drivers/ch390_raw.h"
 #include "services/weather.h"
+#include "services/cloud_ca.h"
 #include "storage/maintenance.h"
 #include "storage/sprinkler_log.h"
 #include "external/ArduinoJson.hpp"
@@ -437,7 +438,10 @@ unsigned char OpenSprinkler::start_network() {
 	}
 
 	if((useEth || get_wifi_mode()==OS_WIFI_MODE_STA) && otc.en>0 && otc.token.length()>=DEFAULT_OTC_TOKEN_LENGTH && !cloud_block_reason()) {
-		otf = new OTF::OpenThingsFramework(httpport, otc.server, otc.port, otc.token, false, ether_buffer, ETHER_BUFFER_SIZE);
+		// ViriDrop: port 443 = encrypted (wss) and the server checked against VIRIDROP_CLOUD_CA;
+		// any other port = the plain websocket OpenSprinkler uses.
+		otf = new OTF::OpenThingsFramework(httpport, otc.server, otc.port, otc.token, otc.port == 443,
+			ether_buffer, ETHER_BUFFER_SIZE, VIRIDROP_CLOUD_CA);
 		DEBUG_PRINTLN(F("Started OTF with remote connection"));
 	} else {
 		otf = new OTF::OpenThingsFramework(httpport, ether_buffer, ETHER_BUFFER_SIZE);

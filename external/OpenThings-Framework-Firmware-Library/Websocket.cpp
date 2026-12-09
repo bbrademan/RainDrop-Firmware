@@ -92,8 +92,19 @@ void WebsocketClient::connect(WSInterfaceString host, int port, WSInterfaceStrin
 }
 
 void WebsocketClient::connectSecure(WSInterfaceString host, int port, WSInterfaceString path) {
+  connectSecure(host, port, path, nullptr);
+}
+
+void WebsocketClient::connectSecure(WSInterfaceString host, int port, WSInterfaceString path, const char *caCert) {
+  WS_DEBUG("Connecting to wss://%s:%d%s\n", host.c_str(), port, path.c_str());
   close(false);
-  WebSocketsClient::beginSSL(host.c_str(), port, path.c_str());
+  if (caCert) {
+    // ViriDrop: verify the server's certificate chain against caCert.
+    WebSocketsClient::beginSslWithCA(host.c_str(), port, path.c_str(), caCert);
+  } else {
+    // Encrypted but unverified.
+    WebSocketsClient::beginSSL(host.c_str(), port, path.c_str());
+  }
   enableReconnect = true;
   attemptActive = false;
   setReconnectInterval(reconnectInterval);

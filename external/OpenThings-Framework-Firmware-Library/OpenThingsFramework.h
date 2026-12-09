@@ -113,8 +113,10 @@ namespace OTF {
      * @param hdBufferSize size of the externally provided header buffer (optional)
      */
     #if defined(ARDUINO)
+    // ViriDrop: caCert (PEM, static lifetime) verifies the cloud server when useSsl is true.
     OpenThingsFramework(uint16_t webServerPort, const String &webSocketHost, uint16_t webSocketPort,
-                    const String &deviceKey, bool useSsl, char *hdBuffer = NULL, int hdBufferSize = HEADERS_BUFFER_SIZE);
+                    const String &deviceKey, bool useSsl, char *hdBuffer = NULL, int hdBufferSize = HEADERS_BUFFER_SIZE,
+                    const char *caCert = nullptr);
     #else
     OpenThingsFramework(uint16_t webServerPort, const char *webSocketHost, uint16_t webSocketPort,
                     const char *deviceKey, bool useSsl, char *hdBuffer = NULL, int hdBufferSize = HEADERS_BUFFER_SIZE);
