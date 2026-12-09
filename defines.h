@@ -216,9 +216,9 @@ enum {
 #define DEFAULT_WEATHER_URL       "weather.viridrop.com"  // ViriDrop weather server (Xweather)
 #define UI_OPTIONS_TIMEOUT_MS     60000UL  // start-up option menu gives up after 60 s without a button press
 #define DEFAULT_IFTTT_URL         "maker.ifttt.com"
-#define DEFAULT_OTC_SERVER_DEV     "ws.cloud.openthings.io"
+#define DEFAULT_OTC_SERVER_DEV     "cloud.viridrop.com"  // ViriDrop remote access relay (controller websocket, port 80)
 #define DEFAULT_OTC_PORT_DEV       80
-#define DEFAULT_OTC_SERVER_APP    "cloud.openthings.io"
+#define DEFAULT_OTC_SERVER_APP    "cloud.viridrop.com"  // ViriDrop relay, HTTPS side (remote OTC stations)
 #define DEFAULT_OTC_PORT_APP       443
 #define FIRMWARE_UPDATE_PORT       8080
 #define DEFAULT_OTC_TOKEN_LENGTH   32
