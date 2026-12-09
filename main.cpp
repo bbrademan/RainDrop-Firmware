@@ -196,12 +196,84 @@ bool ui_confirm(PGM_P str) {
 	return false;
 }
 
+#if defined(ARDUINO)
+/** ViriDrop's single button (B3). Hold it, watch LED2 (and the display, if fitted), release:
+ *   under 5 s   nothing
+ *   5-15 s      LED2 blinks fast  -> Wi-Fi reset (setup network ViriDrop_xxxxxx)
+ *   15-30 s     LED2 steady on    -> factory reset (all settings, programs and Wi-Fi erased)
+ *   30 s+       LED2 back to normal -> cancelled (a stuck button never resets anything)
+ * Polled every UI_STATE_MACHINE_INTERVAL ms; never blocks the main loop. */
+static void viridrop_button_loop() {
+	static bool down = false;
+	static uint32_t pressed_at = 0;
+	static uint8_t shown = 0xFF;
+	const bool pressed = digitalReadExt(PIN_BUTTON_3) == 0;
+	const uint32_t now = millis();
+
+	if (pressed && !down) {
+		down = true;
+		pressed_at = now;
+		shown = 0xFF;
+		return;
+	}
+	if (!down) return;
+
+	const uint32_t held = now - pressed_at;
+	const uint8_t stage = held >= VIRIDROP_B3_CANCEL_MS ? 3 :
+		held >= VIRIDROP_B3_FACTORY_MS ? 2 : held >= VIRIDROP_B3_WIFI_MS ? 1 : 0;
+
+	if (pressed) {
+		if (stage != shown) {
+			shown = stage;
+			os.status_led_override = (stage == 1) ? 1 : (stage == 2) ? 2 : 0;
+			os.button_timeout = LCD_BACKLIGHT_TIMEOUT;
+			os.lcd_set_brightness(1);
+			if (stage == 1) {
+				os.lcd_print_line_clear_pgm(PSTR("Release now:"), 0);
+				os.lcd_print_line_clear_pgm(PSTR("Wi-Fi reset"), 1);
+			} else if (stage == 2) {
+				os.lcd_print_line_clear_pgm(PSTR("Release now:"), 0);
+				os.lcd_print_line_clear_pgm(PSTR("FACTORY RESET"), 1);
+			} else if (stage == 3) {
+				os.lcd_print_line_clear_pgm(PSTR("Button held:"), 0);
+				os.lcd_print_line_clear_pgm(PSTR("cancelled"), 1);
+			}
+		}
+		return;
+	}
+
+	// Released.
+	down = false;
+	os.status_led_override = 0;
+	if (stage == 1) {
+		os.lcd_print_line_clear_pgm(PSTR("Wi-Fi reset"), 0);
+		os.lcd_print_line_clear_pgm(PSTR("Restarting..."), 1);
+		os.reset_to_ap();
+	} else if (stage == 2) {
+		os.pre_factory_reset();
+		os.reboot_dev(REBOOT_CAUSE_RESET);
+	} else if (stage == 3) {
+		os.lcd_print_line_clear_pgm(PSTR(""), 0);
+		os.lcd_print_line_clear_pgm(PSTR(""), 1);
+	}
+}
+#endif
+
 void ui_state_machine() {
 	// to avoid ui_state_machine taking too much computation time
 	// we run it only every UI_STATE_MACHINE_INTERVAL ms
 	static uint32_t last_usm = 0;
 	if(millis() - last_usm <= UI_STATE_MACHINE_INTERVAL) { return; }
 	last_usm = millis();
+
+#if defined(ARDUINO)
+	// ViriDrop: B3 is the only button; OpenSprinkler's B1/B2/B3 menus below do not apply.
+	if (osboard::active_id() == osboard::PROFILE_VIRIDROP_V22) {
+		viridrop_button_loop();
+		if (!os.button_timeout) os.lcd_set_brightness(0);
+		return;
+	}
+#endif
 
 	// process screen led
 	static uint32_t led_toggle_prev = 0;
@@ -923,6 +995,18 @@ void do_loop()
 	firmware_update.loop();
 	if (!firmware_update_display_active())
 		ui_state_machine();
+
+	// ViriDrop: factory reset requested from the app; wait a moment so the reply gets out.
+	{
+		static uint32_t factory_reset_at = 0;
+		if (os.factory_reset_requested) {
+			if (!factory_reset_at) factory_reset_at = millis() | 1;
+			else if (millis() - factory_reset_at > 1500) {
+				os.pre_factory_reset();
+				os.reboot_dev(REBOOT_CAUSE_RESET);
+			}
+		}
+	}
 
 #else // Process Ethernet packets for RPI/LINUX
 	if(otf) otf->loop();

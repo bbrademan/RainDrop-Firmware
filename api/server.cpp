@@ -838,12 +838,17 @@ void server_home(OTF_PARAMS_DEF)
  * re:	remote extension mode
  * rocs: reset overcurrent status (0 or 1)
  * ap:	reset to AP mode (Arduino targets only)
+ * frst: ViriDrop factory reset (1; local network only, not through the cloud)
  * update: launch update script (for OSPi/Linux only)
  */
 void server_change_values(OTF_PARAMS_DEF)
 {
 	if(!process_password(OTF_PARAMS)) return;
-	handle_return(execute_change_values(ParamSource(req), CV_ACTIONS_HTTP));
+	uint16_t allowed = CV_ACTIONS_HTTP;
+	// ViriDrop: a factory reset also erases Wi-Fi, so it would strand a controller that is
+	// reached through the cloud. Allow it only from the local network.
+	if (req.isCloudRequest()) allowed &= ~CV_ACTION_FACTORY_RESET;
+	handle_return(execute_change_values(ParamSource(req), allowed));
 }
 
 // remove spaces from a string

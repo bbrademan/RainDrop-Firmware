@@ -149,6 +149,12 @@ uint8_t execute_change_values(const ParamSource& params, uint16_t allowed_action
 		}
 	}
 
+	if ((allowed_actions & CV_ACTION_FACTORY_RESET) && get_positive_flag(params, PSTR("frst"))) {
+		// Answer first; the main loop wipes settings and restarts a moment later.
+		os.factory_reset_requested = true;
+		return HTML_SUCCESS;
+	}
+
 #if defined(ARDUINO)
 	if ((allowed_actions & CV_ACTION_RESET_AP) &&
 		params.get(tmp_buffer, TMP_BUFFER_SIZE, PSTR("ap"), true)) {

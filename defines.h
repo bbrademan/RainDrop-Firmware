@@ -32,7 +32,7 @@
 														// if this number is different from the one stored in non-volatile memory
 														// a device reset will be automatically triggered
 
-#define OS_FW_MINOR    102  // Firmware minor version. ViriDrop releases count up from 100 (2.2.1(100), (101), ...)
+#define OS_FW_MINOR    103  // Firmware minor version. ViriDrop releases count up from 100 (2.2.1(100), (101), ...)
 
 /** Hardware version base numbers */
 #define OS_HW_VERSION_BASE   0x00 // OpenSprinkler
@@ -215,6 +215,10 @@ enum {
 #define DEFAULT_JAVASCRIPT_URL    "https://ui.viridrop.com/js"  // ViriDrop web app (hosted on the Droplet)
 #define DEFAULT_WEATHER_URL       "weather.viridrop.com"  // ViriDrop weather server (Xweather)
 #define UI_OPTIONS_TIMEOUT_MS     60000UL  // start-up option menu gives up after 60 s without a button press
+// ViriDrop B3 (the only button): hold, then release to act.
+#define VIRIDROP_B3_WIFI_MS        5000UL  // held 5-15 s: Wi-Fi reset (setup network ViriDrop_xxxxxx)
+#define VIRIDROP_B3_FACTORY_MS    15000UL  // held 15-30 s: factory reset
+#define VIRIDROP_B3_CANCEL_MS     30000UL  // held 30 s or more: cancel (a stuck button never resets)
 #define DEFAULT_IFTTT_URL         "maker.ifttt.com"
 #define DEFAULT_OTC_SERVER_DEV     "cloud.viridrop.com"  // ViriDrop remote access relay (controller websocket, port 80)
 #define DEFAULT_OTC_PORT_DEV       80

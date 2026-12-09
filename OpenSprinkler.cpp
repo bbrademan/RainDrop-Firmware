@@ -191,6 +191,8 @@ bool OpenSprinkler::has_ads1115() {
 #endif
 
 OTCConfig OpenSprinkler::otc;
+uint8_t OpenSprinkler::status_led_override = 0;
+bool OpenSprinkler::factory_reset_requested = false;
 
 // HTTP port defaults differ by platform.
 #if defined(ARDUINO)
@@ -1457,7 +1459,9 @@ void OpenSprinkler::update_status_led() {
 	if (pin == osboard::UNUSED_PIN) return;
 	const uint32_t ms = millis();
 	bool on;
-	if (get_wifi_mode() == OS_WIFI_MODE_AP) on = (ms / 500) & 1;
+	if (status_led_override == 1) on = (ms / 100) & 1;        // B3 held: Wi-Fi reset on release
+	else if (status_led_override == 2) on = true;             // B3 held: factory reset on release
+	else if (get_wifi_mode() == OS_WIFI_MODE_AP) on = (ms / 500) & 1;
 	else if (network_connected()) on = true;
 	else on = (ms % 2000) < 100;
 	static int8_t last = -1;
@@ -2377,7 +2381,10 @@ void OpenSprinkler::options_setup() {
 	}
 
 #if defined(ARDUINO)	// handle buttons
-	unsigned char button = button_read(BUTTON_WAIT_NONE);
+	// ViriDrop has no B1/B2: skip OpenSprinkler's power-up button menus (factory-reset prompt,
+	// test mode, options menu). B3 is handled while running instead (main.cpp).
+	unsigned char button = (osboard::active_id() == osboard::PROFILE_VIRIDROP_V22) ?
+		(unsigned char)BUTTON_NONE : button_read(BUTTON_WAIT_NONE);
 
 	switch(button & BUTTON_MASK) {
 

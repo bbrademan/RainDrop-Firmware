@@ -411,6 +411,10 @@ public:
 	#if defined(ESP32)
 	static void update_status_led(); // ViriDrop LED2 (no-op on boards without a status LED)
 	#endif
+	// ViriDrop LED2 override while B3 is held: 0 = normal status, 1 = fast blink, 2 = steady on.
+	static uint8_t status_led_override;
+	// ViriDrop: factory reset requested by the app (/cv?frst=1); done by the main loop.
+	static bool factory_reset_requested;
 	static uint16_t read_current(bool use_ema=false); // read current sensing value. use_ema uses exponential moving average for filtering
 	static uint16_t baseline_current; // resting state current
 
