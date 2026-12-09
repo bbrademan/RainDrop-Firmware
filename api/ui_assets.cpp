@@ -17,7 +17,7 @@ bool serve_ui_asset(const OTF::Request& req, OTF::Response& res) {
 		const ViriDropUiAsset& asset = VIRIDROP_UI_ASSETS[i];
 		if (strlen(asset.path) != len || strncmp(asset.path, path, len) != 0) continue;
 		res.writeStatus(200, F("OK"));
-		res.writeHeader(F("Content-Type"), asset.type);
+		res.writeHeader(F("Content-Type"), (const __FlashStringHelper*)asset.type);  // ESP32: flash strings are plain pointers
 		res.writeHeader(F("Content-Encoding"), F("gzip"));
 		res.writeHeader(F("Content-Length"), (int)asset.len);
 		res.writeHeader(F("Access-Control-Allow-Origin"), F("*"));
