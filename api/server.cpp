@@ -819,6 +819,17 @@ void server_json_controller(OTF_PARAMS_DEF) {
 /** Output homepage */
 void server_home(OTF_PARAMS_DEF)
 {
+	// ViriDrop: the controller's address opens the new app; <address>/?classic=1 opens the classic one.
+	// The redirect is relative ("app/") so it also works through remote access (/forward/v1/<key>/).
+	if (new_app_available() && !req.getQueryParameter("classic")) {
+		res.writeStatus(302, F("Found"));
+		res.writeHeader(F("Location"), F("app/"));
+		res.writeHeader(F("Content-Type"), F("text/html"));
+		res.writeHeader(F("Cache-Control"), F("no-cache"));
+		res.writeHeader(F("Connection"), F("close"));
+		res.writeBodyChunk((char *)"%s", "<a href=\"app/\">Open the ViriDrop app</a>");
+		return;
+	}
 	begin_response(res);
 	print_header(OTF_PARAMS, CT_HTML);
 	bfill.emit_p(PSTR("<!DOCTYPE html><html><head>$F</head><body><script>"), htmlMobileHeader);

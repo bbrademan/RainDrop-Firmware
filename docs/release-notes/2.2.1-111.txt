@@ -1,0 +1,7 @@
+ViriDrop 2.2.1 (111)
+
+- The new ViriDrop app is built into the controller. Opening the controller's address
+  (for example http://192.168.1.37) now starts the new app.
+- The classic app is still there: add ?classic=1 to the address
+  (for example http://192.168.1.37/?classic=1), or use More › Firmware and system ›
+  Open the classic app.
