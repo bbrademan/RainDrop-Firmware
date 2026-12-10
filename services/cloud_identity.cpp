@@ -9,6 +9,7 @@
 #include <esp_random.h>
 #include "../OpenSprinkler.h"
 #include "cloud_ca.h"
+#include "../api/http.h"  // HTML_* result codes
 
 extern OpenSprinkler os;
 extern uint32_t reboot_timer;
@@ -97,7 +98,16 @@ void cloud_identity_serial_loop() {
 	static char line[160];
 	static size_t length = 0;
 	static bool overflow = false;
-	while (Serial.available()) {
+	static bool started = false;
+	if (!started) {
+		// The firmware closes Serial after boot (DEBUG_BEGIN), and a closed USB-CDC port answers
+		// available() with -1, which a plain while (Serial.available()) treats as "data" forever:
+		// that starved the main loop and Wi-Fi in the first 2.2.1(107) build. Open it for input.
+		Serial.begin(115200);
+		Serial.setTxTimeoutMs(0);  // never wait on writes when no computer is listening
+		started = true;
+	}
+	for (int budget = 64; budget > 0 && Serial.available() > 0; budget--) {
 		char c = (char)Serial.read();
 		if (c == '\r') continue;
 		if (c != '\n') {
