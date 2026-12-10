@@ -39,6 +39,7 @@
 #include "routes.h"
 #include "api/commands.h"
 #include "api/ui_assets.h"
+#include "services/cloud_identity.h"
 #include "platform/tls_heap_probe.h"
 #include "platform/hostname.h"
 #include <new>
@@ -691,6 +692,10 @@ void server_json_controller_main(OTF_PARAMS_DEF) {
 #endif
 
 	bfill.emit_p(PSTR("\"otc\":{$O},\"otcs\":$D,\"otcb\":$D,"), SOPT_OTC_OPTS, otf->getCloudStatus(), os.cloud_block_reason());
+	#if defined(ESP32)
+	// ViriDrop: 1 when the factory gave this controller a remote-access identity (key can be reset).
+	bfill.emit_p(PSTR("\"otcp\":$D,"), cloud_identity_provisioned() ? 1 : 0);
+	#endif
 
 	unsigned char mac[6] = {0};
 #if defined(ARDUINO)
@@ -840,6 +845,23 @@ void server_home(OTF_PARAMS_DEF)
 
 	handle_return(HTML_OK);
 }
+
+#if defined(ESP32)
+/**
+ * ViriDrop: replace this controller's remote-access key (old QR codes and links stop working).
+ * Command: /rk?pw=xxx   Home network only. Answers {"result":1,"key":"OT..."}; restarts a few
+ * seconds later to reconnect with the new key.
+ */
+void server_rotate_cloud_key(OTF_PARAMS_DEF) {
+	if (!process_password(OTF_PARAMS)) return;
+	if (req.isCloudRequest()) handle_return(HTML_NOT_PERMITTED);
+	String new_key;
+	uint8_t error = cloud_identity_rotate(new_key);
+	if (error) handle_return(error);
+	print_header(OTF_PARAMS, CT_JSON);
+	res.writeBodyChunk((char *)"{\"result\":1,\"key\":\"%s\"}", new_key.c_str());
+}
+#endif
 
 /**
  * Change controller variables

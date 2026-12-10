@@ -35,6 +35,7 @@
 #include "storage/logging.h"
 #include "services/notifier.h"
 #include "services/firmware_update.h"
+#include "services/cloud_identity.h"
 #include "sensors/flow_rate.h"
 #include "sensors/flow_rate_window.h"
 
@@ -824,6 +825,20 @@ void do_loop()
 	os.status.mas4= os.iopts[IOPT_MASTER_STATION_4];
 	time_os_t curr_time = os.now_tz();
 
+	// ViriDrop: without a clock chip the boot time is recorded before the time is known, which
+	// shows as "Feb 07, 2106". Once the clock is set, back-date it from the uptime instead.
+	{
+		static bool boot_time_checked = false;
+		const time_os_t sane_from = 1700000000UL;  // Nov 2023
+		const time_os_t sane_to = 4000000000UL;    // 2096
+		if (!boot_time_checked && curr_time > sane_from && curr_time < sane_to) {
+			boot_time_checked = true;
+			if (os.powerup_lasttime < sane_from || os.powerup_lasttime > sane_to) {
+				os.powerup_lasttime = curr_time - (time_os_t)(millis() / 1000UL);
+			}
+		}
+	}
+
 	#if defined(ESP8266)
 	service_w5500_recovery();
 	if (useEth && eth.service_ch390()) os.status.req_mqtt_restart = true;
@@ -995,6 +1010,10 @@ void do_loop()
 	firmware_update.loop();
 	if (!firmware_update_display_active())
 		ui_state_machine();
+
+	#if defined(ESP32)
+	cloud_identity_serial_loop();  // ViriDrop: factory provisioning over USB
+	#endif
 
 	// ViriDrop: factory reset requested from the app; wait a moment so the reply gets out.
 	{

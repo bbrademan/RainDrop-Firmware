@@ -20,6 +20,9 @@ const char* route_uris[] PROGMEM = {
 #endif
 #endif
 	"jsn", "csn", "dsn", "jsl", "dsl", "jsd",
+#if defined(ESP32)
+	"rk",
+#endif
 };
 
 ApiHandler route_handlers[] = {
@@ -59,6 +62,9 @@ ApiHandler route_handlers[] = {
 	server_json_sensor_log,
 	server_delete_sensor_log,
 	server_json_sensor_desc,
+#if defined(ESP32)
+	server_rotate_cloud_key,
+#endif
 };
 
 static_assert(sizeof(route_uris) / sizeof(route_uris[0]) ==

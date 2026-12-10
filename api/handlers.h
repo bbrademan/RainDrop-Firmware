@@ -27,6 +27,9 @@ void server_change_scripturl(const OTF::Request&, OTF::Response&);
 void server_json_all(const OTF::Request&, OTF::Response&);
 void server_pause_queue(const OTF::Request&, OTF::Response&);
 void server_json_debug(const OTF::Request&, OTF::Response&);
+#if defined(ESP32)
+void server_rotate_cloud_key(const OTF::Request&, OTF::Response&);  // ViriDrop: /rk
+#endif
 #if defined(ARDUINO)
 void server_list_files(const OTF::Request&, OTF::Response&);
 #if defined(ENABLE_DEBUG)

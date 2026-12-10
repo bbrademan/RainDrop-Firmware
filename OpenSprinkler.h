@@ -415,6 +415,8 @@ public:
 	static uint8_t status_led_override;
 	// ViriDrop: factory reset requested by the app (/cv?frst=1); done by the main loop.
 	static bool factory_reset_requested;
+	// ViriDrop: reload the remote-access settings after services/cloud_identity changes them.
+	static void reload_otc_config() { parse_otc_config(); }
 	static uint16_t read_current(bool use_ema=false); // read current sensing value. use_ema uses exponential moving average for filtering
 	static uint16_t baseline_current; // resting state current
 

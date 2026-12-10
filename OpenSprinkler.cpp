@@ -42,6 +42,7 @@
 #include "drivers/ch390_raw.h"
 #include "services/weather.h"
 #include "services/cloud_ca.h"
+#include "services/cloud_identity.h"
 #include "storage/maintenance.h"
 #include "storage/sprinkler_log.h"
 #include "external/ArduinoJson.hpp"
@@ -2380,6 +2381,9 @@ void OpenSprinkler::options_setup() {
 		}
 		#endif
 		parse_otc_config();
+		#if defined(ESP32)
+		cloud_identity_apply_defaults();  // ViriDrop: factory remote-access key, if no key is set
+		#endif
 
 		attribs_load();
 	}
