@@ -61,6 +61,7 @@ def open_port(name):
     port.port = name
     port.baudrate = 115200
     port.timeout = 0.2
+    port.write_timeout = 2  # a controller that isn't listening must not hang the script
     port.dtr = False  # do not reset the controller when opening the port
     port.rts = False
     port.open()
@@ -70,7 +71,10 @@ def open_port(name):
 def ask(port, command, answer_prefix, seconds):
     """Send a command and return the first reply line starting with answer_prefix (or an error)."""
     port.reset_input_buffer()
-    port.write((command + "\n").encode("ascii"))
+    try:
+        port.write((command + "\n").encode("ascii"))
+    except serial.SerialTimeoutException:
+        return None
     deadline = time.time() + seconds
     while time.time() < deadline:
         line = port.readline().decode("utf-8", "replace").strip()
@@ -81,6 +85,7 @@ def ask(port, command, answer_prefix, seconds):
 
 def read_id(port):
     # A freshly flashed unit may still be starting: keep asking for up to 30 s.
+    print("Asking the controller for its ID (up to 30 seconds)...", flush=True)
     deadline = time.time() + 30
     while time.time() < deadline:
         reply = ask(port, "viridrop-id", "VIRIDROP-ID ", 3)
