@@ -32,7 +32,7 @@
 														// if this number is different from the one stored in non-volatile memory
 														// a device reset will be automatically triggered
 
-#define OS_FW_MINOR    109  // Firmware minor version. ViriDrop releases count up from 100 (2.2.1(100), (101), ...)
+#define OS_FW_MINOR    110  // Firmware minor version. ViriDrop releases count up from 100 (2.2.1(100), (101), ...)
 
 /** Hardware version base numbers */
 #define OS_HW_VERSION_BASE   0x00 // OpenSprinkler
@@ -59,6 +59,7 @@
 #define SOPTS_FILENAME        "/sopts.dat"
 #define STATIONS_FILENAME     "/stns.dat"
 #define STATION_EXTRA_FILENAME "/stnx.dat"
+#define ZONE_PROFILE_FILENAME "/vdzone.dat"  // ViriDrop: zone setup answers (api/zone_profiles.cpp)
 #define NVCON_FILENAME        "/nvcon.dat"
 #define PROG_FILENAME         "/prog.dat"
 #define DONE_FILENAME         "/done.dat"
@@ -67,6 +68,7 @@
 #define SOPTS_FILENAME        "sopts.dat"   // string options data file
 #define STATIONS_FILENAME     "stns.dat"    // stations data file
 #define STATION_EXTRA_FILENAME "stnx.dat"   // versioned per-station extra settings
+#define ZONE_PROFILE_FILENAME "vdzone.dat"  // ViriDrop: zone setup answers (api/zone_profiles.cpp)
 #define NVCON_FILENAME        "nvcon.dat"   // non-volatile controller data file, see OpenSprinkler.h --> struct NVConData
 #define PROG_FILENAME         "prog.dat"    // program data file
 #define DONE_FILENAME         "done.dat"    // used to indicate the completion of all files
@@ -183,6 +185,7 @@ enum {
 
 #define MAX_NUM_BOARDS    (1+MAX_EXT_BOARDS)  // maximum number of 8-zone boards including expanders
 #define MAX_NUM_STATIONS  (MAX_NUM_BOARDS*8)  // maximum number of stations
+#define ZONE_PROFILE_SIZE 5                     // ViriDrop: bytes of zone setup answers per station
 #define MAX_PROGRAMMED_DURATION 64800U // maximum stored/manual/remote-command duration (18 hours)
 #define MAX_RUNTIME_DURATION (7UL * 24UL * 60UL * 60UL) // maximum effective station run time after adjustments
 #define STATION_NAME_SIZE 32    // maximum number of characters in each station name

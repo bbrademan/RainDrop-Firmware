@@ -1,0 +1,6 @@
+ViriDrop 2.2.1 (110)
+
+- Zone setup: the controller now remembers what each zone waters (plants, sun, soil,
+  sprinkler type, slope) when you describe it in the new ViriDrop app.
+- Firmware update page: the "Open on GitHub" button is hidden when the release notes
+  come from the ViriDrop update server.

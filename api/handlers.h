@@ -20,6 +20,8 @@ void server_change_manual(const OTF::Request&, OTF::Response&);
 void server_change_stations(const OTF::Request&, OTF::Response&);
 void server_json_stations(const OTF::Request&, OTF::Response&);
 void server_json_station_special(const OTF::Request&, OTF::Response&);
+void server_json_zone_profiles(const OTF::Request&, OTF::Response&);   // ViriDrop: /jz
+void server_change_zone_profile(const OTF::Request&, OTF::Response&);  // ViriDrop: /cz
 void server_json_log(const OTF::Request&, OTF::Response&);
 void server_delete_log(const OTF::Request&, OTF::Response&);
 void server_view_scripturl(const OTF::Request&, OTF::Response&);

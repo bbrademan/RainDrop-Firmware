@@ -2318,6 +2318,7 @@ void OpenSprinkler::factory_reset() {
 	remove_sensor_log();
 	remove_file(SENADJ_FILENAME);
 	remove_file(STATION_EXTRA_FILENAME);
+	remove_file(ZONE_PROFILE_FILENAME);  // ViriDrop
 
 	// 5. write 'done' file
 	file_write_byte(DONE_FILENAME, 0, 1);
