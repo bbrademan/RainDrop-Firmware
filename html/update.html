@@ -682,6 +682,19 @@
 		return notes;
 	}
 
+	async function fetch_local_notes(release) {
+		try {
+			const response = await fetch_with_timeout(
+				new URL('/v1/releases/' + encodeURIComponent(release.id) + '/notes.txt', firmwareBase).href,
+				{cache: 'no-store'}, 15000);
+			if (!response.ok) return null;
+			const text = (await response.text()).slice(0, 65536).trim();
+			return text || null;
+		} catch (error) {
+			return null;
+		}
+	}
+
 	function close_release_notes() {
 		++notes_request;
 		id('notes_modal').hidden = true;
@@ -711,6 +724,14 @@
 			await load_release_descriptor(release);
 			const tag = String(release.version) + '(' + release.build + ')';
 			if (request !== notes_request) return;
+			// ViriDrop: notes published next to the release (v1/releases/<id>/notes.txt), shown as text.
+			const local = await fetch_local_notes(release);
+			if (request !== notes_request) return;
+			if (local !== null) {
+				id('notes_title').textContent = 'Release Notes - ' + release.label;
+				notes.textContent = local;
+				return;
+			}
 			const data = await fetch_release_notes(tag);
 			if (request !== notes_request) return;
 			id('notes_title').textContent = 'Release Notes - ' + release.label;

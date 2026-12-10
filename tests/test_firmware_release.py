@@ -111,6 +111,24 @@ class FirmwareReleaseTests(unittest.TestCase):
             self.assertTrue(descriptor["targets"]["os4-esp32c6-n8"]["file"].endswith(
                 "/viridrop-2.2.1-100-esp32c6.bin32n8"))
 
+    def test_prepare_copies_release_notes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            private_key = root / "release.pem"
+            public_header = root / "public_key.h"
+            firmware_release.keygen(SimpleNamespace(private_key=private_key, public_header=public_header))
+            esp32c6_n8 = root / "firmware.bin32n8"
+            esp32c6_n8.write_bytes(self.image("os4-esp32c6-n8"))
+            notes = root / "notes.txt"
+            notes.write_text("Fixes the reboot date.\n\n", encoding="utf-8")
+            output = root / "v1"
+            release_id = firmware_release.prepare(SimpleNamespace(
+                private_key=private_key, public_header=public_header, output_dir=output,
+                esp8266=None, esp32c6_n8=esp32c6_n8, version=221, build=109, release_id=None,
+                notes=str(notes)))
+            self.assertEqual((output / "releases" / release_id / "notes.txt").read_text(encoding="utf-8"),
+                             "Fixes the reboot date.\n")
+
     def test_prepare_cli_allows_missing_esp8266(self):
         args = firmware_release.parser().parse_args([
             "prepare", "--private-key", "release.pem", "--output-dir", "v1",

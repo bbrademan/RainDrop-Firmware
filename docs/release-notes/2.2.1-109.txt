@@ -1,0 +1,8 @@
+ViriDrop 2.2.1(109)
+
+- Weather: the controller now checks the weather server's certificate before sending your Xweather key.
+- Remote access: Share Access copies the link on the controller's own page too.
+- Remote access: a QR code or shared link opens the "add controller" form straight away, even if this phone has an older entry for the controller.
+- App: no more "Scan For Device" on ui.viridrop.com, where a browser can't scan the home network.
+- App: deleting the last controller now confirms it.
+- Update page: shows these release notes.

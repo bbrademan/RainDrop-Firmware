@@ -374,6 +374,16 @@ def prepare(args):
     if len(descriptor_bytes) > MAX_DESCRIPTOR_BYTES:
         raise RuntimeError(
             f"Release descriptor is {len(descriptor_bytes)} bytes; limit is {MAX_DESCRIPTOR_BYTES}")
+    # ViriDrop: optional release notes (plain text) shown by the update page. Not signed; they are
+    # only text. Default: docs/release-notes/<release id>.txt when it exists.
+    notes_source = Path(args.notes) if getattr(args, "notes", None) else REPO_ROOT / "docs" / "release-notes" / f"{release_id}.txt"
+    notes_target = release_dir / "notes.txt"
+    if notes_source.is_file() and not notes_target.exists():
+        notes_target.write_text(notes_source.read_text(encoding="utf-8").strip() + "\n", encoding="utf-8")
+        print(f"Release notes: {notes_source}")
+    elif not notes_target.exists():
+        print(f"No release notes (write {notes_source.relative_to(REPO_ROOT) if notes_source.is_relative_to(REPO_ROOT) else notes_source} before preparing to add them)")
+
     descriptor_path = release_dir / "release.json"
     signature_path = release_dir / "release.sig"
     if descriptor_path.exists():
@@ -643,6 +653,7 @@ def add_prepare_arguments(command):
     command.add_argument("--version", type=int, help="defaults to OS_FW_VERSION in defines.h")
     command.add_argument("--build", type=int, help="defaults to OS_FW_MINOR in defines.h")
     command.add_argument("--release-id")
+    command.add_argument("--notes", help="release notes text file (default: docs/release-notes/<id>.txt)")
 
 
 def parser():

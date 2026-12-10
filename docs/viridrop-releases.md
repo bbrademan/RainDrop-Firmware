@@ -14,8 +14,11 @@ into it (`services/firmware_update_public_key.h`).
 ## Each release
 
 1. In `defines.h`, raise `OS_FW_MINOR` by one (ViriDrop builds count up from 100). Commit.
-2. PlatformIO: build `os4_esp32c6_n8`.
-3. In a VS Code terminal in this folder:
+2. Write the release notes (plain text, a few lines for owners) in
+   `docs/release-notes/2.2.1-<build>.txt`, e.g. `docs/release-notes/2.2.1-110.txt`. Commit it.
+   The update page shows them under "View Release Notes". Optional, but recommended.
+3. PlatformIO: build `os4_esp32c6_n8`.
+4. In a VS Code terminal in this folder:
 
    ```
    %USERPROFILE%\.platformio\penv\Scripts\python.exe tools\firmware_release.py prepare ^
@@ -24,7 +27,7 @@ into it (`services/firmware_update_public_key.h`).
      --esp32c6-n8 .pio\build\os4_esp32c6_n8\firmware.bin32n8
    ```
 
-4. Commit and sync the **ViriDrop-Releases** repository. The Droplet pulls it every 5 minutes.
-5. Optional check: `python tools\firmware_release.py verify`.
+5. Commit and sync the **ViriDrop-Releases** repository. The Droplet pulls it every 5 minutes.
+6. Optional check: `python tools\firmware_release.py verify`.
 
 Released folders are immutable: never edit or delete a published `v1/releases/<id>/` folder.

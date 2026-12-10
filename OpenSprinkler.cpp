@@ -1981,7 +1981,20 @@ int8_t OpenSprinkler::send_http_request(const char* server, uint16_t port, char*
 	NetworkClient *client = NULL;
 	if(usessl) {
 		NetworkClientSecure *_c = new NetworkClientSecure();
-		_c->setInsecure();
+		// ViriDrop: our own servers (weather.viridrop.com, which receives the owner's Xweather key,
+		// and the other viridrop.com / visual-av.com hosts) must prove who they are with their
+		// Let's Encrypt certificate. Other HTTPS hosts (custom servers, IFTTT, remote stations)
+		// are still contacted without a check, as in OpenSprinkler.
+		auto host_is = [&](const char *domain) {
+			size_t hl = strlen(server), dl = strlen(domain);
+			return hl == dl ? strcasecmp(server, domain) == 0
+				: hl > dl && server[hl - dl - 1] == '.' && strcasecmp(server + hl - dl, domain) == 0;
+		};
+		if (host_is("viridrop.com") || host_is("visual-av.com")) {
+			_c->setCACert(VIRIDROP_CLOUD_CA);
+		} else {
+			_c->setInsecure();
+		}
 		client = _c;
 	} else {
 		client = new NetworkClient();
