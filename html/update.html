@@ -79,6 +79,7 @@
       padding:20px; background:rgba(0,0,0,.55);
     }
     .modal[hidden]{ display:none; }
+    .button-link[hidden]{ display:none; }
     .modal-panel{
       width:min(680px,100%); max-height:85vh; display:flex; flex-direction:column;
       background:var(--card); border:1px solid var(--border); border-radius:8px; overflow:hidden;
@@ -719,6 +720,7 @@
 		notes.textContent = 'Loading...';
 		notes.scrollTop = 0;
 		github.href = 'https://github.com/bbrademan/ViriDrop-Firmware/releases';
+		github.hidden = false;
 		id('btn_notes_close').focus();
 		try {
 			await load_release_descriptor(release);
@@ -730,6 +732,7 @@
 			if (local !== null) {
 				id('notes_title').textContent = 'Release Notes - ' + release.label;
 				notes.textContent = local;
+				github.hidden = true; // ViriDrop: notes aren't on GitHub, so don't offer an empty page
 				return;
 			}
 			const data = await fetch_release_notes(tag);
