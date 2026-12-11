@@ -1,0 +1,8 @@
+ViriDrop 2.2.1 (112)
+
+- Give access: let your irrigation company (or anyone) use your controller from their
+  phone without your password. Choose Full control, Run & test, or View only, and for
+  how long. Remove them at any time in the app: More › Give access.
+- The app built into the controller gets the latest features: Walk the yard test,
+  home-screen icon, several controllers, master valve and notification settings,
+  Print label for remote access.

@@ -1,3 +1,4 @@
+#include "../services/guests.h"
 #include "http.h"
 
 #include "../OpenSprinkler.h"
@@ -159,11 +160,27 @@ void otf_send_result(const OTF::Request& request, OTF::Response& response,
 
 bool process_password(const OTF::Request& request, OTF::Response& response,
 	bool firmware_version_on_failure) {
+	g_guest_level = GUEST_NONE;
+	const char* password = request.getQueryParameter("pw");
+	// ViriDrop: a guest code works in place of the password, for what its level allows.
+	if (password && strlen(password) == GUEST_CODE_LEN && !os.password_verify(password)) {
+		const uint32_t now = (uint32_t)os.now_tz();
+		const int slot = guests_find(password, now);
+		if (slot >= 0) {
+			GuestRecord guest;
+			if (guests_get(slot, guest) && guests_request_allowed(guest.level, request)) {
+				g_guest_level = guest.level;
+				guests_touch(slot, now);
+				return true;
+			}
+			otf_send_result(request, response, HTML_NOT_PERMITTED);
+			return false;
+		}
+	}
 #if defined(DEMO)
 	return true;
 #endif
 	if (os.iopts[IOPT_IGNORE_PASSWORD]) return true;
-	const char* password = request.getQueryParameter("pw");
 	if (password && os.password_verify(password)) return true;
 
 	if (firmware_version_on_failure) {

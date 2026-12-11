@@ -21,6 +21,7 @@
  * <http://www.gnu.org/licenses/>.
  */
 
+#include "../services/guests.h"
 #include "server.h"
 #include "../types.h"
 #include "../OpenSprinkler.h"
@@ -706,6 +707,19 @@ void server_json_controller_main(OTF_PARAMS_DEF) {
 
 	bfill.emit_p(PSTR("\"mac\":\"$X:$X:$X:$X:$X:$X\","), mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
 
+	// ViriDrop: "gl" is the guest level of this request (0 = owner). Guests never see the owner's
+	// keys and passwords for other services (weather key, IFTTT key, MQTT and email accounts).
+	bfill.emit_p(PSTR("\"gl\":$D,"), g_guest_level);
+	if (g_guest_level) {
+		bfill.emit_p(PSTR("\"loc\":\"$O\",\"jsp\":\"$O\",\"wsp\":\"$O\",\"wto\":{},\"ifkey\":\"\",\"mqtt\":{},\"wtdata\":$S,\"wterr\":$D,\"wtrestr\":$D,\"dname\":\"$O\","),
+							 SOPT_LOCATION,
+							 SOPT_JAVASCRIPTURL,
+							 SOPT_WEATHERURL,
+							 strlen(wt_rawData)==0?"{}":wt_rawData,
+							 wt_errCode,
+							 wt_restricted,
+							 SOPT_DEVICE_NAME);
+	} else {
 	bfill.emit_p(PSTR("\"loc\":\"$O\",\"jsp\":\"$O\",\"wsp\":\"$O\",\"wto\":{$O},\"ifkey\":\"$O\",\"mqtt\":{$O},\"wtdata\":$S,\"wterr\":$D,\"wtrestr\":$D,\"dname\":\"$O\","),
 							 SOPT_LOCATION,
 							 SOPT_JAVASCRIPTURL,
@@ -717,6 +731,7 @@ void server_json_controller_main(OTF_PARAMS_DEF) {
 							 wt_errCode,
 							 wt_restricted,
 							 SOPT_DEVICE_NAME);
+	}
 
 	#if defined(ARDUINO)
 	options.read_string(SOPT_HOSTNAME, tmp_buffer, MAX_SOPTS_SIZE);
@@ -728,7 +743,8 @@ void server_json_controller_main(OTF_PARAMS_DEF) {
 	}
 	bfill.emit_p(PSTR("\"hname\":\"$S\","), tmp_buffer);
 	#endif
-	bfill.emit_p(PSTR("\"email\":{$O},"), SOPT_EMAIL_OPTS);
+	if (g_guest_level) bfill.emit_p(PSTR("\"email\":{},"));
+	else bfill.emit_p(PSTR("\"email\":{$O},"), SOPT_EMAIL_OPTS);
 
 	bfill.emit_p(PSTR("\"wls\":["));
 	if (md_N == 0) {
