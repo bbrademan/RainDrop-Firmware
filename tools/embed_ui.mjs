@@ -25,7 +25,7 @@ const BUDGET = 900 * 1024;
 const TYPES = {
 	".js": "application/javascript", ".css": "text/css", ".html": "text/html; charset=utf-8",
 	".json": "application/json", ".png": "image/png", ".ico": "image/x-icon",
-	".svg": "image/svg+xml", ".gif": "image/gif",
+	".svg": "image/svg+xml", ".gif": "image/gif", ".webmanifest": "application/manifest+json",
 };
 const SKIP = [
 	/^locale\//, /^res\/ios-web\/screens\//, /apexcharts/, /^img\/icon-1024\.png$/,
