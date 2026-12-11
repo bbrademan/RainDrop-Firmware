@@ -1,0 +1,8 @@
+ViriDrop 2.2.1 (113)
+
+- New display screen (on controllers with the optional display): date, time and Wi-Fi
+  signal; which zone is watering and the time left; a row showing every zone; rain
+  delay, sensor and fault messages; and the controller's address. Press the button
+  briefly to see the firmware version, network, remote access and controller ID.
+- Controllers without a display skip all display work.
+- The app shows when a firmware update is available: a card on Home and a dot on More.

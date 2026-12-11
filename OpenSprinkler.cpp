@@ -773,6 +773,10 @@ void OpenSprinkler::update_dev() {
 void OpenSprinkler::lcd_start() {
 	// initialize SSD1306
 	lcd.init();
+#if defined(ARDUINO)
+	// The display is optional (ViriDrop): skip all drawing when none is fitted.
+	lcd.present = detect_i2c(osboard::LCD_ADDRESS);
+#endif
 	lcd.begin();
 	flash_screen();
 }

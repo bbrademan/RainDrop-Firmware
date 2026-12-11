@@ -36,6 +36,7 @@
 #include "services/notifier.h"
 #include "services/firmware_update.h"
 #include "services/cloud_identity.h"
+#include "services/viridrop_screen.h"
 #include "sensors/flow_rate.h"
 #include "sensors/flow_rate_window.h"
 
@@ -68,6 +69,15 @@ static uint16_t led_blink_ms = LED_FAST_BLINK;
 #else
 static uint16_t led_blink_ms = 0;
 #endif
+
+/** ViriDrop board: its own status screen and single-button behaviour. */
+static inline bool viridrop_board() {
+#if defined(ARDUINO)
+	return osboard::active_id() == osboard::PROFILE_VIRIDROP_V22;
+#else
+	return false;
+#endif
+}
 
 static inline bool firmware_update_display_active() {
 #if defined(ARDUINO)
@@ -203,6 +213,7 @@ bool ui_confirm(PGM_P str) {
  *   5-15 s      LED2 blinks fast  -> Wi-Fi reset (setup network ViriDrop_xxxxxx)
  *   15-30 s     LED2 steady on    -> factory reset (all settings, programs and Wi-Fi erased)
  *   30 s+       LED2 back to normal -> cancelled (a stuck button never resets anything)
+ * A short press (under 5 s) shows the info page on the display for 15 s.
  * Polled every UI_STATE_MACHINE_INTERVAL ms; never blocks the main loop. */
 static void viridrop_button_loop() {
 	static bool down = false;
@@ -229,16 +240,9 @@ static void viridrop_button_loop() {
 			os.status_led_override = (stage == 1) ? 1 : (stage == 2) ? 2 : 0;
 			os.button_timeout = LCD_BACKLIGHT_TIMEOUT;
 			os.lcd_set_brightness(1);
-			if (stage == 1) {
-				os.lcd_print_line_clear_pgm(PSTR("Release now:"), 0);
-				os.lcd_print_line_clear_pgm(PSTR("Wi-Fi reset"), 1);
-			} else if (stage == 2) {
-				os.lcd_print_line_clear_pgm(PSTR("Release now:"), 0);
-				os.lcd_print_line_clear_pgm(PSTR("FACTORY RESET"), 1);
-			} else if (stage == 3) {
-				os.lcd_print_line_clear_pgm(PSTR("Button held:"), 0);
-				os.lcd_print_line_clear_pgm(PSTR("cancelled"), 1);
-			}
+			if (stage == 1) viridrop_screen_message("Release now for", "Wi-Fi reset");
+			else if (stage == 2) viridrop_screen_message("Release now for", "Factory reset");
+			else if (stage == 3) viridrop_screen_message("Button held too long", "Cancelled");
 		}
 		return;
 	}
@@ -246,16 +250,17 @@ static void viridrop_button_loop() {
 	// Released.
 	down = false;
 	os.status_led_override = 0;
-	if (stage == 1) {
-		os.lcd_print_line_clear_pgm(PSTR("Wi-Fi reset"), 0);
-		os.lcd_print_line_clear_pgm(PSTR("Restarting..."), 1);
+	if (stage == 0) {
+		viridrop_screen_info(15000);
+	} else if (stage == 1) {
+		viridrop_screen_message("Wi-Fi reset", "Restarting...");
 		os.reset_to_ap();
 	} else if (stage == 2) {
+		viridrop_screen_message("Factory reset", "Restarting...");
 		os.pre_factory_reset();
 		os.reboot_dev(REBOOT_CAUSE_RESET);
 	} else if (stage == 3) {
-		os.lcd_print_line_clear_pgm(PSTR(""), 0);
-		os.lcd_print_line_clear_pgm(PSTR(""), 1);
+		viridrop_screen_clear();
 	}
 }
 #endif
@@ -1064,8 +1069,8 @@ void do_loop()
 		if (os.button_timeout) os.button_timeout--;
 
 #if defined(USE_DISPLAY)
-		if (!ui_state && !firmware_update_display_active())
-			os.lcd_print_time(curr_time);  // print time
+		if (!ui_state && !firmware_update_display_active() && !viridrop_board())
+			os.lcd_print_time(curr_time);  // print time (ViriDrop draws its own screen below)
 #endif
 
 		// ====== Check raindelay status ======
@@ -1270,7 +1275,8 @@ void do_loop()
 #if defined(USE_DISPLAY)
 		// process LCD display
 		if (!ui_state && !firmware_update_display_active()) {
-			os.lcd_print_screen(ui_anim_chars[(uint32_t)curr_time%3]);
+			if (viridrop_board()) viridrop_screen_update(curr_time);
+			else os.lcd_print_screen(ui_anim_chars[(uint32_t)curr_time%3]);
 		}
 #endif
 

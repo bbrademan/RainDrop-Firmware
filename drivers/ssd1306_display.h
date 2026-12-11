@@ -81,6 +81,9 @@ public:
 	}
 
 	void setAutoDisplay(bool v) { auto_display = v; }
+	/** The display is optional on ViriDrop: when none answers on I2C, nothing is sent. */
+	void display() override { if (present) SSD1306::display(); }
+	bool present = true;
 
 private:
 	bool auto_display = true;
