@@ -1,0 +1,7 @@
+ViriDrop 2.2.1 (115)
+
+- The app built into the controller now matches ui.viridrop.com:
+  - Typing a latitude or longitude in degrees, minutes and seconds with spaces
+    (30 16 12 N) no longer jumps the cursor.
+  - After a firmware update, an app page that was already open reloads itself, so it
+    never keeps showing the old version.
