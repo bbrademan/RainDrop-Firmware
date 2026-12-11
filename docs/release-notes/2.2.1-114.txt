@@ -1,0 +1,10 @@
+ViriDrop 2.2.1 (114)
+
+- New factory password: viridrop (it was OpenSprinkler's "opendoor"). It applies to new
+  controllers and after a factory reset. Your own password is not changed. A controller
+  still on "opendoor" keeps working and is still asked to set its own password.
+- Setting the controller's location is easier: enter a ZIP code, or type latitude and
+  longitude in degrees, minutes and seconds as the iPhone Compass app shows them (or paste
+  both at once). When "Use this phone's location" can't get it, the app explains how to
+  let your phone share it.
+- Display: the master valve has its own mark in the zone row (notched when open).

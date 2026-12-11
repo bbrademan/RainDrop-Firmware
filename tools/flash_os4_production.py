@@ -65,7 +65,7 @@ def device_json(opener, url, data=None, headers=None, timeout=5):
 def ota_password_hash():
     value = os.environ.get("OS_PASSWORD_HASH")
     if value is None:
-        return hashlib.md5(b"opendoor").hexdigest()
+        return hashlib.md5(b"viridrop").hexdigest()
     if value and (len(value) != 32 or any(c not in "0123456789abcdefABCDEF" for c in value)):
         raise ValueError("OS_PASSWORD_HASH must be a 32-character MD5 hex digest (or empty for Ignore Password).")
     return value.lower()
@@ -101,7 +101,7 @@ def flash_ota(ip, artifact, dry_run=False):
     except ValueError as error:
         raise ValueError(f"{error} Upload outcome is uncertain; check the LCD/API before retrying. No automatic retry.") from None
     if result.get("result") == 2:
-        raise ValueError("Authentication failed. Default password is opendoor; set OS_PASSWORD_HASH for a different password.")
+        raise ValueError("Authentication failed. Factory password is viridrop (opendoor before 2.2.1(113)); set OS_PASSWORD_HASH for a different password.")
     if result.get("result") != 1:
         raise ValueError("Controller rejected the firmware upload; check its update page for details.")
 

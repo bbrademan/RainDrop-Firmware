@@ -92,8 +92,8 @@ static void fill(VdScreen &s, time_os_t now) {
 		const bool disabled = (os.attrib_dis[sid >> 3] >> (sid & 7)) & 1;
 		const bool on = os.is_running(sid);
 		const bool waiting = !on && pd.station_qid[sid] < pd.nqueue;
+		if (is_master(sid)) { s.zone[sid] = on ? VD_ZONE_MASTER_ON : VD_ZONE_MASTER_OFF; continue; }
 		s.zone[sid] = on ? VD_ZONE_ON : waiting ? VD_ZONE_WAITING : disabled ? VD_ZONE_HIDDEN : VD_ZONE_OFF;
-		if (is_master(sid)) continue;
 		if (on && running < 0) running = sid;
 		else if (on || waiting) others++;
 	}

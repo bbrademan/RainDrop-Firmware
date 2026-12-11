@@ -32,7 +32,7 @@
 														// if this number is different from the one stored in non-volatile memory
 														// a device reset will be automatically triggered
 
-#define OS_FW_MINOR    113  // Firmware minor version. ViriDrop releases count up from 100 (2.2.1(100), (101), ...)
+#define OS_FW_MINOR    114  // Firmware minor version. ViriDrop releases count up from 100 (2.2.1(100), (101), ...)
 
 /** Hardware version base numbers */
 #define OS_HW_VERSION_BASE   0x00 // OpenSprinkler
@@ -215,7 +215,8 @@ enum {
 #define STATION_SPECIAL_DATA_SIZE  (TMP_BUFFER_SIZE - STATION_NAME_SIZE - 12)
 
 /** Default string option values */
-#define DEFAULT_PASSWORD          "a6d82bced638de3def1e9bbb4983225c"  // md5 of 'opendoor'
+#define DEFAULT_PASSWORD          "05260644ccc89da3b7ddc8ea921d6f94"  // md5 of 'viridrop' (factory password from 2.2.1(113))
+#define LEGACY_DEFAULT_PASSWORD   "a6d82bced638de3def1e9bbb4983225c"  // md5 of 'opendoor' (OpenSprinkler's; units set up earlier keep it until changed)
 #define DEFAULT_LOCATION          "42.36,-71.06"  // Boston,MA
 #define DEFAULT_JAVASCRIPT_URL    "/ui/js"  // ViriDrop web app embedded in the firmware (api/ui_assets.cpp)
 #define VIRIDROP_HOSTED_UI_URL    "https://ui.viridrop.com/js"  // same app, hosted on the Droplet

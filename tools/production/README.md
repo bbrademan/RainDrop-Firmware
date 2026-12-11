@@ -97,7 +97,7 @@ CH390. The update server must be reachable at the supplied IPv4 address on port
 8080. Use a trusted local network: the controller's upload protocol is HTTP.
 
 The script checks `/update/info` for the OS4 N8 target, automatically uses the
-MD5 hash of the factory password `opendoor`, uploads the verified **application
+MD5 hash of the factory password `viridrop` (`opendoor` on firmware before 2.2.1(113)), uploads the verified **application
 only**, and waits up to two minutes for version 221, build 7. It never sends
 the factory boot/partition prefix over OTA. Keep power connected throughout.
 Settings and logs are not erased.

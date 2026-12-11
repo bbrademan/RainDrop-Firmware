@@ -8,7 +8,7 @@ class OLEDDisplay;
 
 #define VD_MAX_ZONES 17
 
-enum VdZone : uint8_t { VD_ZONE_OFF = 0, VD_ZONE_ON, VD_ZONE_WAITING, VD_ZONE_HIDDEN };
+enum VdZone : uint8_t { VD_ZONE_OFF = 0, VD_ZONE_ON, VD_ZONE_WAITING, VD_ZONE_HIDDEN, VD_ZONE_MASTER_OFF, VD_ZONE_MASTER_ON };
 
 struct VdScreen {
 	char date[16];        // "Fri, Dec 11"

@@ -9,7 +9,8 @@
 // Layout (pixels), 128 x 64:
 //   0-11  date (left) and Wi-Fi signal (right)
 //  14-43  big clock when idle, otherwise title (+ countdown) and a detail line
-//  46-52  one cell per zone: filled = watering, outline = waiting, small bar = off
+//  46-52  one cell per zone: filled = watering, outline = waiting, small bar = off;
+//         the master valve has its own marks (notched when open, a bar with posts when closed)
 //  53-63  footer: address or current (left), water level (right)
 static const uint8_t TOP_Y = 0, MAIN_Y = 13, STRIP_Y = 45, STRIP_H = 7, FOOT_Y = 52;
 
@@ -66,6 +67,18 @@ static void draw_strip(OLEDDisplay &d, const VdScreen &s) {
 		case VD_ZONE_ON:      d.fillRect(x, STRIP_Y, w, STRIP_H); break;
 		case VD_ZONE_WAITING: d.drawRect(x, STRIP_Y, w, STRIP_H); break;
 		case VD_ZONE_HIDDEN:  d.setPixel(x + w / 2, STRIP_Y + STRIP_H - 1); break;
+		case VD_ZONE_MASTER_ON:   // filled, with a notch in the top: the master valve is open
+			d.fillRect(x, STRIP_Y, w, STRIP_H);
+			d.setColor(BLACK);
+			d.fillRect(x + 2, STRIP_Y, 2, 3);
+			d.setColor(WHITE);
+			break;
+		case VD_ZONE_MASTER_OFF:  // bar with two posts: the master valve, closed
+			d.drawHorizontalLine(x, STRIP_Y + STRIP_H - 2, w);
+			d.drawHorizontalLine(x, STRIP_Y + STRIP_H - 1, w);
+			d.drawVerticalLine(x, STRIP_Y + 2, STRIP_H - 4);
+			d.drawVerticalLine(x + w - 1, STRIP_Y + 2, STRIP_H - 4);
+			break;
 		default:              d.drawHorizontalLine(x, STRIP_Y + STRIP_H - 2, w); d.drawHorizontalLine(x, STRIP_Y + STRIP_H - 1, w); break;
 		}
 	}

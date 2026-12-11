@@ -220,7 +220,7 @@ class ProductionFlashTests(unittest.TestCase):
         with mock.patch.dict(os.environ):
             os.environ.pop("OS_PASSWORD_HASH", None)
             with mock.patch("builtins.input", side_effect=AssertionError("must not prompt")):
-                self.assertEqual(flash.ota_password_hash(), hashlib.md5(b"opendoor").hexdigest())
+                self.assertEqual(flash.ota_password_hash(), hashlib.md5(b"viridrop").hexdigest())
         with mock.patch.dict(os.environ, {"OS_PASSWORD_HASH": ""}):
             self.assertEqual(flash.ota_password_hash(), "")
         with mock.patch.dict(os.environ, {"OS_PASSWORD_HASH": "A" * 32}):

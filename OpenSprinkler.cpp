@@ -1779,7 +1779,7 @@ void OpenSprinkler::attribs_load() {
 /** ViriDrop: remote access (the cloud relay) stays off while anyone who has the controller's key
  * could walk in: with the factory password, or with password checking turned off. */
 unsigned char OpenSprinkler::cloud_block_reason() {
-	if (password_verify(DEFAULT_PASSWORD)) return 1;
+	if (password_verify(DEFAULT_PASSWORD) || password_verify(LEGACY_DEFAULT_PASSWORD)) return 1;
 	if (iopts[IOPT_IGNORE_PASSWORD]) return 2;
 	return 0;
 }
