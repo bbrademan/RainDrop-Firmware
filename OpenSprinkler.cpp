@@ -982,9 +982,13 @@ void OpenSprinkler::begin() {
 	#endif
 	if(!filesystem_ready) {
 		// Mounting failed even after the platform's filesystem recovery attempt.
-		lcd.setCursor(0, 0);
-		lcd_print_pgm(PSTR("Error Code: 0x2D"));
-		delay(5000);
+		// Plain words: watering still runs, but nothing can be saved until the storage works.
+		lcd.clear();
+		lcd.setCursor(0, -1); lcd_print_pgm(PSTR("Storage error"));
+		lcd.setCursor(0, 0);  lcd_print_pgm(PSTR("Settings won't"));
+		lcd.setCursor(0, 1);  lcd_print_pgm(PSTR("be saved. Please"));
+		lcd.setCursor(0, 2);  lcd_print_pgm(PSTR("restart. (0x2D)"));
+		delay(10000);
 	} else {
 		LegacySprinklerLogMigrationResult migration = migrate_legacy_sprinkler_logs(
 			[](uint32_t processed, uint32_t total) {
@@ -2963,7 +2967,7 @@ void OpenSprinkler::lcd_print_update(const char *message, int16_t percent) {
 			snprintf(status, sizeof(status), "%s", message ? message : "");
 		lcd.drawString(64, 40, status);
 	} else if (message && message[0]) {
-		lcd.drawString(64, 38, message);
+		lcd.drawString(64, strchr(message, '\n') ? 28 : 38, message);  // two lines sit higher
 	}
 	lcd.display();
 

@@ -648,7 +648,8 @@ static bool request_w5500_reboot(bool network_was_healthy) {
 	os.status.safe_reboot = 1;
 	reboot_timer = os.now_tz();
 	#if defined(USE_DISPLAY)
-	if (!ui_state) {
+	if (viridrop_board()) viridrop_screen_message("Wired network lost", "Restarting soon", 60000);
+	else if (!ui_state) {
 		os.lcd_print_line_clear_pgm(PSTR("Ethernet failed"), 1);
 		os.lcd_print_line_clear_pgm(PSTR("Reboot pending"), 2);
 	}
@@ -899,10 +900,12 @@ void do_loop()
 			os.state = OS_STATE_CONNECTING;
 			connecting_timeout = millis() +
 				(connecting_with_bssid ? WIFI_BSSID_CONNECT_TIMEOUT_MS : WIFI_CONNECT_TIMEOUT_MS);
-			os.lcd.setCursor(0, -1);
-			os.lcd.print(F("Connecting to..."));
-			os.lcd.setCursor(0, 2);
-			os.lcd.print(os.wifi_ssid);
+			if (!viridrop_board()) {  // the ViriDrop screen shows this in its footer
+				os.lcd.setCursor(0, -1);
+				os.lcd.print(F("Connecting to..."));
+				os.lcd.setCursor(0, 2);
+				os.lcd.print(os.wifi_ssid);
+			}
 		}
 		break;
 
@@ -1374,7 +1377,7 @@ void check_weather() {
 		if (!os.checkwt_lasttime || (ntz > os.checkwt_lasttime + CHECK_WEATHER_TIMEOUT)) {
 			os.checkwt_lasttime = ntz;
 			#if defined(USE_DISPLAY)
-			if (!ui_state) {
+			if (!ui_state && !viridrop_board()) {
 				os.lcd_print_line_clear_pgm(PSTR("Check Weather..."),1);
 			}
 			#endif
@@ -1420,7 +1423,7 @@ static void perform_ntp_sync() {
 
 	if (os.status.req_ntpsync) {
 		os.status.req_ntpsync = 0;
-		if (!ui_state) {
+		if (!ui_state && !viridrop_board()) {
 			os.lcd_print_line_clear_pgm(PSTR("NTP Syncing..."),1);
 		}
 		DEBUG_PRINTLN(F("NTP Syncing..."));

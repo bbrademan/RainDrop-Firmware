@@ -545,11 +545,11 @@ void FirmwareUpdateService::update_display() {
 	case FirmwareUpdatePhase::Prepared: display_message = "Ready"; break;
 	case FirmwareUpdatePhase::Uploading: display_message = "Uploading"; break;
 	case FirmwareUpdatePhase::Verifying: display_message = "Verifying"; break;
-	case FirmwareUpdatePhase::Success: display_message = "Rebooting ...."; break;
-	case FirmwareUpdatePhase::Error: display_message = "Update failed"; break;
+	case FirmwareUpdatePhase::Success: display_message = "Restarting..."; break;
+	case FirmwareUpdatePhase::Error: display_message = "Update failed\nOld version kept"; break;
 	default: break;
 	}
-	int16_t display_percent = _bytes_total ?
+	int16_t display_percent = _bytes_total && _phase != FirmwareUpdatePhase::Error ?
 		(_phase == FirmwareUpdatePhase::Success ? 100 : percent()) : -1;
 	os.lcd_print_update(display_message, display_percent);
 #endif

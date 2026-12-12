@@ -66,6 +66,15 @@ static bool sta_connected() {
 	return useEth || (WiFi.status() == WL_CONNECTED && WiFi.localIP());
 }
 
+/** Why Wi-Fi isn't connected, in a few words (the footer and the info page). */
+static void wifi_problem(char *buf, size_t n) {
+	switch (WiFi.status()) {
+	case WL_NO_SSID_AVAIL: snprintf(buf, n, "Can't find %s", os.wifi_ssid.c_str()); break;
+	case WL_CONNECT_FAILED: snprintf(buf, n, "Wi-Fi password wrong?"); break;
+	default: snprintf(buf, n, "Connecting to %s...", os.wifi_ssid.c_str()); break;
+	}
+}
+
 static void fill(VdScreen &s, time_os_t now) {
 	memset(&s, 0, sizeof(s));
 	snprintf(s.date, sizeof(s.date), "%s, %s %d", DAYS[(weekday(now) + 6) % 7], MONTHS[(month(now) + 11) % 12], day(now));
@@ -108,7 +117,7 @@ static void fill(VdScreen &s, time_os_t now) {
 		snprintf(s.foot_left, sizeof(s.foot_left), "%s", (useEth ? String("wired") : WiFi.localIP().toString()).c_str());
 		snprintf(s.foot_right, sizeof(s.foot_right), "Water %d%%", (int)os.iopts[IOPT_WATER_PERCENTAGE]);
 	} else {
-		snprintf(s.foot_left, sizeof(s.foot_left), "Connecting to %s...", os.wifi_ssid.c_str());
+		wifi_problem(s.foot_left, sizeof(s.foot_left));
 	}
 
 	// Main area, most important first.
@@ -119,7 +128,9 @@ static void fill(VdScreen &s, time_os_t now) {
 		s.alert = true;
 		if (os.status.overcurrent_sid == 255) strcpy(s.title, "Power fault");
 		else snprintf(s.title, sizeof(s.title), "Zone %d fault", (int)os.status.overcurrent_sid);
-		strcpy(s.detail, "Overcurrent: check wiring");
+		strcpy(s.detail, os.status.overcurrent_sid == 255 ? "Too much current" : "Check valve and wiring");
+		strcpy(s.foot_left, "Then clear it in the app");
+		s.foot_right[0] = 0;
 	} else if (!os.status.enabled) {
 		strcpy(s.title, "Watering off");
 		strcpy(s.detail, "Turn it on in the app");
@@ -198,7 +209,7 @@ void viridrop_screen_info(uint32_t ms) {
 		else snprintf(l[2], sizeof(l[2]), "%s  %d dBm", WiFi.SSID().c_str(), (int)WiFi.RSSI());
 	} else {
 		snprintf(l[1], sizeof(l[1]), "Not connected");
-		snprintf(l[2], sizeof(l[2]), "Wi-Fi: %s", os.wifi_ssid.c_str());
+		wifi_problem(l[2], sizeof(l[2]));
 	}
 	const char *remote = "off";
 	if (otf) switch (otf->getCloudStatus()) {

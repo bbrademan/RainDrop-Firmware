@@ -1,0 +1,10 @@
+ViriDrop 2.2.1 (116)
+
+- Clearer messages on the display:
+  - When Wi-Fi is down it says why: "Can't find <network>" or "Wi-Fi password wrong?".
+  - A zone fault says "Check valve and wiring", then "Then clear it in the app".
+  - A failed update says "Update failed / Old version kept".
+  - A storage problem at start-up is explained in words instead of "Error Code: 0x2D".
+- The built-in app has clearer error messages that say what to do.
+- Xweather key: Save works as soon as you change it, the secret has a Show button,
+  and browsers no longer fill in the controller's password there.
